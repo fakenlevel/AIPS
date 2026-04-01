@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shdc.policy.mapper.PolicyMapper">
+    
+    <resultMap type="Policy" id="PolicyResult">
+        <result property="policyId"    column="policy_id"    />
+        <result property="name"    column="name"    />
+        <result property="sector"    column="sector"    />
+        <result property="launchTime"    column="launch_time"    />
+        <result property="content"    column="content"    />
+    </resultMap>
+
+    <sql id="selectPolicyVo">
+        select policy_id, name, sector, launch_time, content from policy
+    </sql>
+
+    <select id="selectPolicyList" parameterType="Policy" resultMap="PolicyResult">
+        <include refid="selectPolicyVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="sector != null  and sector != ''"> and sector = #{sector}</if>
+            <if test="launchTime != null "> and launch_time = #{launchTime}</if>
+            <if test="content != null  and content != ''"> and content = #{content}</if>
+        </where>
+    </select>
+    
+    <select id="selectPolicyByPolicyId" parameterType="Long" resultMap="PolicyResult">
+        <include refid="selectPolicyVo"/>
+        where policy_id = #{policyId}
+    </select>
+
+    <insert id="insertPolicy" parameterType="Policy" useGeneratedKeys="true" keyProperty="policyId">
+        insert into policy
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">name,</if>
+            <if test="sector != null">sector,</if>
+            <if test="launchTime != null">launch_time,</if>
+            <if test="content != null and content != ''">content,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="sector != null">#{sector},</if>
+            <if test="launchTime != null">#{launchTime},</if>
+            <if test="content != null and content != ''">#{content},</if>
+         </trim>
+    </insert>
+
+    <update id="updatePolicy" parameterType="Policy">
+        update policy
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="sector != null">sector = #{sector},</if>
+            <if test="launchTime != null">launch_time = #{launchTime},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+        </trim>
+        where policy_id = #{policyId}
+    </update>
+
+    <delete id="deletePolicyByPolicyId" parameterType="Long">
+        delete from policy where policy_id = #{policyId}
+    </delete>
+
+    <delete id="deletePolicyByPolicyIds" parameterType="String">
+        delete from policy where policy_id in 
+        <foreach item="policyId" collection="array" open="(" separator="," close=")">
+            #{policyId}
+        </foreach>
+    </delete>
+</mapper>

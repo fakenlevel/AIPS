@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shdc.article.mapper.ArticleMapper">
+    
+    <resultMap type="Article" id="ArticleResult">
+        <result property="articleId"    column="article_id"    />
+        <result property="title"    column="title"    />
+        <result property="author"    column="author"    />
+        <result property="uploadTime"    column="upload_time"    />
+        <result property="content"    column="content"    />
+        <result property="keywords"    column="keywords"    />
+        <result property="articleDownloadTime"    column="article_download_time"    />
+    </resultMap>
+
+    <sql id="selectArticleVo">
+        select article_id, title, author, upload_time, content, keywords, article_download_time from article
+    </sql>
+
+    <select id="selectArticleList" parameterType="Article" resultMap="ArticleResult">
+        <include refid="selectArticleVo"/>
+        <where>  
+            <if test="title != null  and title != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="author != null  and author != ''"> and author = #{author}</if>
+            <if test="content != null  and content != ''"> and content like concat('%', #{content}, '%')</if>
+            <if test="keywords != null  and keywords != ''"> and keywords = #{keywords}</if>
+        </where>
+    </select>
+    
+    <select id="selectArticleByArticleId" parameterType="Long" resultMap="ArticleResult">
+        <include refid="selectArticleVo"/>
+        where article_id = #{articleId}
+    </select>
+
+    <insert id="insertArticle" parameterType="Article">
+        insert into article
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="articleId != null">article_id,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="author != null">author,</if>
+            <if test="uploadTime != null">upload_time,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="keywords != null">keywords,</if>
+            <if test="articleDownloadTime != null">article_download_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="articleId != null">#{articleId},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="author != null">#{author},</if>
+            <if test="uploadTime != null">#{uploadTime},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="keywords != null">#{keywords},</if>
+            <if test="articleDownloadTime != null">#{articleDownloadTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateArticle" parameterType="Article">
+        update article
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="author != null">author = #{author},</if>
+            <if test="uploadTime != null">upload_time = #{uploadTime},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="keywords != null">keywords = #{keywords},</if>
+            <if test="articleDownloadTime != null">article_download_time = #{articleDownloadTime},</if>
+        </trim>
+        where article_id = #{articleId}
+    </update>
+
+    <delete id="deleteArticleByArticleId" parameterType="Long">
+        delete from article where article_id = #{articleId}
+    </delete>
+
+    <delete id="deleteArticleByArticleIds" parameterType="String">
+        delete from article where article_id in 
+        <foreach item="articleId" collection="array" open="(" separator="," close=")">
+            #{articleId}
+        </foreach>
+    </delete>
+</mapper>

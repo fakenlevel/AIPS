@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shdc.ac.mapper.Announcement1Mapper">
+    
+    <resultMap type="Announcement1" id="Announcement1Result">
+        <result property="acId"    column="ac_id"    />
+        <result property="acTitle"    column="ac_title"    />
+        <result property="author"    column="author"    />
+        <result property="userId"    column="user_id"    />
+        <result property="username"    column="username"    />
+        <result property="time"    column="time"    />
+        <result property="context"    column="context"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectAnnouncement1Vo">
+        select ac_id, ac_title, author, user_id, username, time, context, update_time from announcement
+    </sql>
+
+    <select id="selectAnnouncement1List" parameterType="Announcement1" resultMap="Announcement1Result">
+        <include refid="selectAnnouncement1Vo"/>
+        <where>  
+            <if test="acTitle != null  and acTitle != ''"> and ac_title = #{acTitle}</if>
+            <if test="author != null  and author != ''"> and author = #{author}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="username != null  and username != ''"> and username like concat('%', #{username}, '%')</if>
+            <if test="time != null "> and time = #{time}</if>
+            <if test="context != null  and context != ''"> and context = #{context}</if>
+        </where>
+    </select>
+    
+    <select id="selectAnnouncement1ByAcId" parameterType="Long" resultMap="Announcement1Result">
+        <include refid="selectAnnouncement1Vo"/>
+        where ac_id = #{acId}
+    </select>
+
+    <insert id="insertAnnouncement1" parameterType="Announcement1" useGeneratedKeys="true" keyProperty="acId">
+        insert into announcement
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="acTitle != null and acTitle != ''">ac_title,</if>
+            <if test="author != null and author != ''">author,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="username != null and username != ''">username,</if>
+            <if test="time != null">time,</if>
+            <if test="context != null and context != ''">context,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="acTitle != null and acTitle != ''">#{acTitle},</if>
+            <if test="author != null and author != ''">#{author},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="username != null and username != ''">#{username},</if>
+            <if test="time != null">#{time},</if>
+            <if test="context != null and context != ''">#{context},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAnnouncement1" parameterType="Announcement1">
+        update announcement
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="acTitle != null and acTitle != ''">ac_title = #{acTitle},</if>
+            <if test="author != null and author != ''">author = #{author},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="username != null and username != ''">username = #{username},</if>
+            <if test="time != null">time = #{time},</if>
+            <if test="context != null and context != ''">context = #{context},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where ac_id = #{acId}
+    </update>
+
+    <delete id="deleteAnnouncement1ByAcId" parameterType="Long">
+        delete from announcement where ac_id = #{acId}
+    </delete>
+
+    <delete id="deleteAnnouncement1ByAcIds" parameterType="String">
+        delete from announcement where ac_id in 
+        <foreach item="acId" collection="array" open="(" separator="," close=")">
+            #{acId}
+        </foreach>
+    </delete>
+</mapper>

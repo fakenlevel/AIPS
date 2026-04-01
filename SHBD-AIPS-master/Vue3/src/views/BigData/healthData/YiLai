@@ -1,0 +1,7 @@
+依赖下载：
+npm install html2canvas
+npm install pdf-lib @pdf-lib/fontkit
+
+/src/assets/maps/china.json   ——中国地图
+
+/fonts/SIMHEI.TTF   ——中文字体

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shdc.video.mapper.VideoMapper">
+    
+    <resultMap type="Video" id="VideoResult">
+        <result property="videoId"    column="video_id"    />
+        <result property="title"    column="title"    />
+        <result property="origin"    column="origin"    />
+        <result property="uploadTime"    column="upload_time"    />
+        <result property="link"    column="link"    />
+        <result property="keywords"    column="keywords"    />
+        <result property="videoDownloadTime"    column="video_download_time"    />
+    </resultMap>
+
+    <sql id="selectVideoVo">
+        select video_id, title, origin, upload_time, link, keywords, video_download_time from video
+    </sql>
+
+    <select id="selectVideoList" parameterType="Video" resultMap="VideoResult">
+        <include refid="selectVideoVo"/>
+        <where>  
+            <if test="title != null  and title != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="keywords != null  and keywords != ''"> and keywords = #{keywords}</if>
+        </where>
+    </select>
+    
+    <select id="selectVideoByVideoId" parameterType="Long" resultMap="VideoResult">
+        <include refid="selectVideoVo"/>
+        where video_id = #{videoId}
+    </select>
+
+    <insert id="insertVideo" parameterType="Video" useGeneratedKeys="true" keyProperty="videoId">
+        insert into video
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">title,</if>
+            <if test="origin != null">origin,</if>
+            <if test="uploadTime != null">upload_time,</if>
+            <if test="link != null and link != ''">link,</if>
+            <if test="keywords != null">keywords,</if>
+            <if test="videoDownloadTime != null">video_download_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="origin != null">#{origin},</if>
+            <if test="uploadTime != null">#{uploadTime},</if>
+            <if test="link != null and link != ''">#{link},</if>
+            <if test="keywords != null">#{keywords},</if>
+            <if test="videoDownloadTime != null">#{videoDownloadTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateVideo" parameterType="Video">
+        update video
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="origin != null">origin = #{origin},</if>
+            <if test="uploadTime != null">upload_time = #{uploadTime},</if>
+            <if test="link != null and link != ''">link = #{link},</if>
+            <if test="keywords != null">keywords = #{keywords},</if>
+            <if test="videoDownloadTime != null">video_download_time = #{videoDownloadTime},</if>
+        </trim>
+        where video_id = #{videoId}
+    </update>
+
+    <delete id="deleteVideoByVideoId" parameterType="Long">
+        delete from video where video_id = #{videoId}
+    </delete>
+
+    <delete id="deleteVideoByVideoIds" parameterType="String">
+        delete from video where video_id in 
+        <foreach item="videoId" collection="array" open="(" separator="," close=")">
+            #{videoId}
+        </foreach>
+    </delete>
+</mapper>

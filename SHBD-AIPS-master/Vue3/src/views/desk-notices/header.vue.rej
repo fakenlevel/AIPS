@@ -1,0 +1,9 @@
+diff a/Vue3/src/views/desk-notices/header.vue b/Vue3/src/views/desk-notices/header.vue	(rejected hunks)
+@@ -16,7 +16,6 @@
+   <script lang="ts">
+   import { defineComponent, onMounted, watch } from 'vue'
+ import { useRoute, useRouter } from 'vue-router'
+-import useUserStore from '@/store/modules/user'
+ 
+ export default defineComponent({
+   setup() {

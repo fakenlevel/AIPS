@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shdc.news.mapper.NewsMapper">
+    
+    <resultMap type="News" id="NewsResult">
+        <result property="newsId"    column="news_id"    />
+        <result property="newsTitle"    column="news_title"    />
+        <result property="author"    column="author"    />
+        <result property="userId"    column="user_id"    />
+        <result property="username"    column="username"    />
+        <result property="time"    column="time"    />
+        <result property="context"    column="context"    />
+        <result property="image"    column="image"    />
+        <result property="area"    column="area"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectNewsVo">
+        select news_id, news_title, author, user_id, username, time, context, image, area, update_time from news
+    </sql>
+
+    <select id="selectNewsList" parameterType="News" resultMap="NewsResult">
+        <include refid="selectNewsVo"/>
+        <where>  
+            <if test="newsTitle != null  and newsTitle != ''"> and news_title = #{newsTitle}</if>
+            <if test="author != null  and author != ''"> and author = #{author}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="username != null  and username != ''"> and username like concat('%', #{username}, '%')</if>
+            <if test="time != null "> and time = #{time}</if>
+            <if test="context != null  and context != ''"> and context = #{context}</if>
+            <if test="image != null  and image != ''"> and image = #{image}</if>
+            <if test="area != null "> and area = #{area}</if>
+        </where>
+    </select>
+    
+    <select id="selectNewsByNewsId" parameterType="Long" resultMap="NewsResult">
+        <include refid="selectNewsVo"/>
+        where news_id = #{newsId}
+    </select>
+
+    <insert id="insertNews" parameterType="News" useGeneratedKeys="true" keyProperty="newsId">
+        insert into news
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="newsTitle != null and newsTitle != ''">news_title,</if>
+            <if test="author != null and author != ''">author,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="username != null">username,</if>
+            <if test="time != null">time,</if>
+            <if test="context != null and context != ''">context,</if>
+            <if test="image != null">image,</if>
+            <if test="area != null">area,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="newsTitle != null and newsTitle != ''">#{newsTitle},</if>
+            <if test="author != null and author != ''">#{author},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="username != null">#{username},</if>
+            <if test="time != null">#{time},</if>
+            <if test="context != null and context != ''">#{context},</if>
+            <if test="image != null">#{image},</if>
+            <if test="area != null">#{area},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateNews" parameterType="News">
+        update news
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="newsTitle != null and newsTitle != ''">news_title = #{newsTitle},</if>
+            <if test="author != null and author != ''">author = #{author},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="username != null">username = #{username},</if>
+            <if test="time != null">time = #{time},</if>
+            <if test="context != null and context != ''">context = #{context},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="area != null">area = #{area},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where news_id = #{newsId}
+    </update>
+
+    <delete id="deleteNewsByNewsId" parameterType="Long">
+        delete from news where news_id = #{newsId}
+    </delete>
+
+    <delete id="deleteNewsByNewsIds" parameterType="String">
+        delete from news where news_id in 
+        <foreach item="newsId" collection="array" open="(" separator="," close=")">
+            #{newsId}
+        </foreach>
+    </delete>
+</mapper>

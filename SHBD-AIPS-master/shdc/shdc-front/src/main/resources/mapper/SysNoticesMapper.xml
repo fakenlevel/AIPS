@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shdc.mapper.SysNoticesMapper">
+
+    <resultMap id="BaseResultMap" type="com.shdc.domain.SysNotices">
+            <id property="noticeId" column="notice_id" />
+            <result property="noticeTitle" column="notice_title" />
+            <result property="author" column="author" />
+            <result property="userId" column="user_id" />
+            <result property="username" column="username" />
+            <result property="time" column="time" />
+            <result property="context" column="context" />
+            <result property="updateTime" column="update_time" />
+            <result property="urgent" column="urgent" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        notice_id,notice_title,author,user_id,username,time,
+        context,update_time,urgent
+    </sql>
+    <select id="selectTitlesWithUpdateTime" resultType="com.shdc.domain.NoticeTitleDTO">
+        SELECT notice_title AS title, update_time AS updateTime, urgent, notice_id AS id
+        FROM sys_notices
+        ORDER BY update_time DESC
+    </select>
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM sys_notices WHERE notice_id = #{id}
+    </select>
+</mapper>

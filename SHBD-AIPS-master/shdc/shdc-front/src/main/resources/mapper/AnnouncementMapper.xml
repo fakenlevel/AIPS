@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shdc.mapper.AnnouncementMapper">
+
+    <resultMap id="BaseResultMap" type="com.shdc.domain.Announcement">
+            <id property="acId" column="ac_id" />
+            <result property="acTitle" column="ac_title" />
+            <result property="author" column="author" />
+            <result property="userId" column="user_id" />
+            <result property="username" column="username" />
+            <result property="time" column="time" />
+            <result property="context" column="context" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        ac_id,ac_title,author,user_id,username,time,
+        context,update_time
+    </sql>
+    <select id="getActitle" resultType="com.shdc.domain.AcTitleDTO">
+            select ac_title AS actitle,update_time AS updatetime ,ac_id AS acid
+            from announcement order by update_time DESC
+    </select>
+    <select id="getAcDetail" resultMap="BaseResultMap">
+        select *  from announcement where ac_id=#{id}
+    </select>
+</mapper>

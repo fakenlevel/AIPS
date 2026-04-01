@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shdc.mapper.HealthDataMapper">
+    
+    <resultMap type="HealthData" id="HealthDataResult">
+        <result property="id"    column="id"    />
+        <result property="ageGroup"    column="age_group"    />
+        <result property="gender"    column="gender"    />
+        <result property="medicalHistory"    column="medical_history"    />
+        <result property="province"    column="province"    />
+        <result property="basicInfo"    column="basic_info"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectHealthDataVo">
+        select id, age_group, gender, medical_history, province, basic_info, create_time from health_data
+    </sql>
+
+    <select id="selectHealthDataList" parameterType="HealthData" resultMap="HealthDataResult">
+        <include refid="selectHealthDataVo"/>
+        <where>  
+            <if test="ageGroup != null  and ageGroup != ''"> and age_group = #{ageGroup}</if>
+            <if test="gender != null  and gender != ''"> and gender = #{gender}</if>
+            <if test="medicalHistory != null  and medicalHistory != ''"> and medical_history like concat('%', #{medicalHistory}, '%')</if>
+            <if test="province != null  and province != ''"> and province = #{province}</if>
+            <if test="basicInfo != null  and basicInfo != ''"> and basic_info = #{basicInfo}</if>
+        </where>
+    </select>
+    
+    <select id="selectHealthDataById" parameterType="Long" resultMap="HealthDataResult">
+        <include refid="selectHealthDataVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertHealthData" parameterType="HealthData" useGeneratedKeys="true" keyProperty="id">
+        insert into health_data
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="ageGroup != null and ageGroup != ''">age_group,</if>
+            <if test="gender != null and gender != ''">gender,</if>
+            <if test="medicalHistory != null and medicalHistory != ''">medical_history,</if>
+            <if test="province != null and province != ''">province,</if>
+            <if test="basicInfo != null">basic_info,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="ageGroup != null and ageGroup != ''">#{ageGroup},</if>
+            <if test="gender != null and gender != ''">#{gender},</if>
+            <if test="medicalHistory != null and medicalHistory != ''">#{medicalHistory},</if>
+            <if test="province != null and province != ''">#{province},</if>
+            <if test="basicInfo != null">#{basicInfo},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateHealthData" parameterType="HealthData">
+        update health_data
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="ageGroup != null and ageGroup != ''">age_group = #{ageGroup},</if>
+            <if test="gender != null and gender != ''">gender = #{gender},</if>
+            <if test="medicalHistory != null and medicalHistory != ''">medical_history = #{medicalHistory},</if>
+            <if test="province != null and province != ''">province = #{province},</if>
+            <if test="basicInfo != null">basic_info = #{basicInfo},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteHealthDataById" parameterType="Long">
+        delete from health_data where id = #{id}
+    </delete>
+
+    <delete id="deleteHealthDataByIds" parameterType="String">
+        delete from health_data where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

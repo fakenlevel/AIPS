@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shdc.tests.mapper.TestsMapper">
+    
+    <resultMap type="Tests" id="TestsResult">
+        <result property="testId"    column="test_id"    />
+        <result property="name"    column="name"    />
+        <result property="amount"    column="amount"    />
+        <result property="questions"    column="questions"    />
+        <result property="testAnswers"    column="test_answers"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectTestsVo">
+        select test_id, name, amount, questions, test_answers, create_time from tests
+    </sql>
+
+    <select id="selectTestsList" parameterType="Tests" resultMap="TestsResult">
+        <include refid="selectTestsVo"/>
+        <where>  
+            <if test="name != null  and name != ''"> and name like concat('%', #{name}, '%')</if>
+            <if test="questions != null  and questions != ''"> and questions like concat('%', #{questions}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectTestsByTestId" parameterType="Long" resultMap="TestsResult">
+        <include refid="selectTestsVo"/>
+        where test_id = #{testId}
+    </select>
+
+    <insert id="insertTests" parameterType="Tests" useGeneratedKeys="true" keyProperty="testId">
+        insert into tests
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">name,</if>
+            <if test="amount != null">amount,</if>
+            <if test="questions != null and questions != ''">questions,</if>
+            <if test="testAnswers != null and testAnswers != ''">test_answers,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="amount != null">#{amount},</if>
+            <if test="questions != null and questions != ''">#{questions},</if>
+            <if test="testAnswers != null and testAnswers != ''">#{testAnswers},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateTests" parameterType="Tests">
+        update tests
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="questions != null and questions != ''">questions = #{questions},</if>
+            <if test="testAnswers != null and testAnswers != ''">test_answers = #{testAnswers},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where test_id = #{testId}
+    </update>
+
+    <delete id="deleteTestsByTestId" parameterType="Long">
+        delete from tests where test_id = #{testId}
+    </delete>
+
+    <delete id="deleteTestsByTestIds" parameterType="String">
+        delete from tests where test_id in 
+        <foreach item="testId" collection="array" open="(" separator="," close=")">
+            #{testId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shdc.UserService.mapper.ResolveMapper">
+    
+    <resultMap type="Resolve" id="ResolveResult">
+        <result property="fdId"    column="fd_id"    />
+        <result property="fbType"    column="fb_type"    />
+        <result property="fbContent"    column="fb_content"    />
+        <result property="image"    column="image"    />
+        <result property="fbStatus"    column="fb_status"    />
+        <result property="fbResult"    column="fb_result"    />
+        <result property="submitTime"    column="submit_time"    />
+        <result property="resolveTime"    column="resolve_time"    />
+    </resultMap>
+
+    <sql id="selectResolveVo">
+        select fd_id, fb_type, fb_content, image, fb_status, fb_result, submit_time, resolve_time from tb_feedbacks
+    </sql>
+
+    <select id="selectResolveList" parameterType="Resolve" resultMap="ResolveResult">
+        <include refid="selectResolveVo"/>
+        <where>  
+            <if test="fbType != null "> and fb_type = #{fbType}</if>
+            <if test="fbContent != null  and fbContent != ''"> and fb_content like concat('%', #{fbContent}, '%')</if>
+            <if test="image != null  and image != ''"> and image = #{image}</if>
+            <if test="fbStatus != null "> and fb_status = #{fbStatus}</if>
+            <if test="fbResult != null  and fbResult != ''"> and fb_result like concat('%', #{fbResult}, '%')</if>
+            <if test="submitTime != null "> and submit_time = #{submitTime}</if>
+            <if test="resolveTime != null "> and resolve_time = #{resolveTime}</if>
+        </where>
+    </select>
+    
+    <select id="selectResolveByFdId" parameterType="Long" resultMap="ResolveResult">
+        <include refid="selectResolveVo"/>
+        where fd_id = #{fdId}
+    </select>
+
+    <insert id="insertResolve" parameterType="Resolve" useGeneratedKeys="true" keyProperty="fdId">
+        insert into tb_feedbacks
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="fbType != null">fb_type,</if>
+            <if test="fbContent != null and fbContent != ''">fb_content,</if>
+            <if test="image != null">image,</if>
+            <if test="fbStatus != null">fb_status,</if>
+            <if test="fbResult != null">fb_result,</if>
+            <if test="submitTime != null">submit_time,</if>
+            <if test="resolveTime != null">resolve_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="fbType != null">#{fbType},</if>
+            <if test="fbContent != null and fbContent != ''">#{fbContent},</if>
+            <if test="image != null">#{image},</if>
+            <if test="fbStatus != null">#{fbStatus},</if>
+            <if test="fbResult != null">#{fbResult},</if>
+            <if test="submitTime != null">#{submitTime},</if>
+            <if test="resolveTime != null">#{resolveTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateResolve" parameterType="Resolve">
+        update tb_feedbacks
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="fbType != null">fb_type = #{fbType},</if>
+            <if test="fbContent != null and fbContent != ''">fb_content = #{fbContent},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="fbStatus != null">fb_status = #{fbStatus},</if>
+            <if test="fbResult != null">fb_result = #{fbResult},</if>
+            <if test="submitTime != null">submit_time = #{submitTime},</if>
+            <if test="resolveTime != null">resolve_time = #{resolveTime},</if>
+        </trim>
+        where fd_id = #{fdId}
+    </update>
+
+    <delete id="deleteResolveByFdId" parameterType="Long">
+        delete from tb_feedbacks where fd_id = #{fdId}
+    </delete>
+
+    <delete id="deleteResolveByFdIds" parameterType="String">
+        delete from tb_feedbacks where fd_id in 
+        <foreach item="fdId" collection="array" open="(" separator="," close=")">
+            #{fdId}
+        </foreach>
+    </delete>
+</mapper>
